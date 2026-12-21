@@ -1,0 +1,71 @@
+
+name: SirajVerse Backend CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    name: Build and Deploy SirajVerse
+    runs-on: ubuntu-latest
+
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+    steps:
+      # 1. Get repository code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # 3. Install frontend dependencies
+      - name: Install Frontend Dependencies
+        run: npm ci
+        working-directory: frontend
+
+      # 4. Install backend dependencies
+      - name: Install Backend Dependencies
+        run: npm ci
+        working-directory: backend
+
+      # 5. Build React frontend into backend/public
+      - name: Build Frontend
+        run: npm run build
+        working-directory: frontend
+
+      # 6. Install Vercel CLI
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      # 7. Pull Vercel project settings
+      - name: Pull Vercel Environment
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+        working-directory: backend
+
+      # 8. Build deployment
+      - name: Build Backend
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+        working-directory: backend
+
+      # 9. Deploy to Vercel
+      - name: Deploy to Vercel
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        working-directory: backend
