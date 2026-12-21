@@ -130,10 +130,7 @@ export default function Message() {
     }
   };
 
-  /* ------------------------------------------------ */
-  /* Socket.IO Connection                             */
-  /* ------------------------------------------------ */
-
+  
   useEffect(() => {
     if (!myId || !serveruri) return;
 
