@@ -1,17 +1,16 @@
-
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const { Server } = require("socket.io");
 const { createAdapter } = require("@socket.io/redis-adapter");
 const { createClient } = require("redis");
 
 const dbconnect = require("./config/db");
 const Messages = require("./models/Messagemodel");
+require("./models/user"); // populate ke liye "Users" model register karta hai
 
 let databaseConnection = null;
-let redisConnection = null;
-let adapterConnection = null;
 
-// Connect MongoDB only once.
+// MongoDB sirf ek baar connect karein
 const connectDatabase = async () => {
   if (!databaseConnection) {
     databaseConnection = dbconnect().catch((error) => {
@@ -19,84 +18,35 @@ const connectDatabase = async () => {
       throw error;
     });
   }
-
   await databaseConnection;
 };
 
-// Connect Redis for communication between Socket.IO instances.
-const connectRedis = async () => {
-  if (!process.env.REDIS_URL) {
-  console.warn("REDIS_URL missing, running without Redis");
-  return null;
-}
-
-  if (!redisConnection) {
-    const pubClient = createClient({
-      url: process.env.REDIS_URL,
-    });
-
-    const subClient = pubClient.duplicate();
-
-    pubClient.on("error", (error) => {
-      console.error("Redis Publisher Error:", error.message);
-    });
-
-    subClient.on("error", (error) => {
-      console.error("Redis Subscriber Error:", error.message);
-    });
-
-    redisConnection = Promise.all([
-      pubClient.connect(),
-      subClient.connect(),
-    ])
-      .then(() => ({
-        pubClient,
-        subClient,
-      }))
-      .catch((error) => {
-        redisConnection = null;
-        throw error;
-      });
-  }
-
-  return redisConnection;
-};
-
-// Attach Redis adapter only once.
+// Redis optional hai; REDIS_URL ho to adapter lagta hai
 const setupRedisAdapter = async (io) => {
-  const redisClients = await connectRedis();
-
-  if (!redisClients) return;
-
-  if (!adapterConnection) {
-    adapterConnection = Promise.resolve().then(() => {
-      io.adapter(
-        createAdapter(
-          redisClients.pubClient,
-          redisClients.subClient
-        )
-      );
-    }).catch((error) => {
-      adapterConnection = null;
-      throw error;
-    });
+  if (!process.env.REDIS_URL) {
+    console.warn("REDIS_URL missing, running without Redis");
+    return;
   }
 
-  await adapterConnection;
+  const pubClient = createClient({ url: process.env.REDIS_URL });
+  const subClient = pubClient.duplicate();
+
+  pubClient.on("error", (e) => console.error("Redis Pub Error:", e.message));
+  subClient.on("error", (e) => console.error("Redis Sub Error:", e.message));
+
+  await Promise.all([pubClient.connect(), subClient.connect()]);
+  io.adapter(createAdapter(pubClient, subClient));
 };
 
-// Parse cookies without depending on cookie.parse().
 const parseCookies = (cookieHeader = "") => {
   const cookies = {};
 
   cookieHeader.split(";").forEach((item) => {
-    const separatorIndex = item.indexOf("=");
+    const index = item.indexOf("=");
+    if (index === -1) return;
 
-    if (separatorIndex === -1) return;
-
-    const name = item.slice(0, separatorIndex).trim();
-    const value = item.slice(separatorIndex + 1).trim();
-
+    const name = item.slice(0, index).trim();
+    const value = item.slice(index + 1).trim();
     if (!name) return;
 
     try {
@@ -109,168 +59,97 @@ const parseCookies = (cookieHeader = "") => {
   return cookies;
 };
 
-// Extract user ID from JWT.
-const getUserId = (decodedToken) => {
-  return (
-    decodedToken?.userId ||
-    decodedToken?._id ||
-    decodedToken?.id ||
-    null
-  );
-};
-
-// Main Socket.IO setup.
 const attachSocket = (httpServer) => {
-  const socketPath = process.env.VERCEL
-    ? "/api/socket-io/socket.io"
-    : "/socket.io";
-
   const io = new Server(httpServer, {
-    path: socketPath,
-
+    path: process.env.VERCEL ? "/api/socket-io/socket.io" : "/socket.io",
     cors: {
       origin: true,
       credentials: true,
       methods: ["GET", "POST"],
     },
-
     transports: ["websocket", "polling"],
     pingInterval: 25000,
     pingTimeout: 20000,
   });
 
-  // Socket authentication middleware.
+  // Adapter sirf ek baar, server start hote hi
+  const adapterReady = setupRedisAdapter(io).catch((error) => {
+    console.error("Redis adapter error:", error.message);
+  });
+
+  // Authentication
   io.use(async (socket, next) => {
     try {
       await connectDatabase();
-      await setupRedisAdapter(io);
+      await adapterReady;
 
-      const cookieHeader =
-        socket.handshake.headers.cookie || "";
+      const { token } = parseCookies(socket.handshake.headers.cookie);
+      if (!token) return next(new Error("Authentication required"));
 
-      const cookies = parseCookies(cookieHeader);
-      const token = cookies.token;
-
-      if (!token) {
-        return next(new Error("Authentication required"));
-      }
-
-      if (!process.env.secretkey) {
-        return next(new Error("JWT secret is not configured"));
-      }
-
-      const decodedToken = jwt.verify(
-        token,
-        process.env.secretkey
-      );
-
-      const userId = getUserId(decodedToken);
-
-      if (!userId) {
-        return next(new Error("Invalid authentication token"));
-      }
+      const decoded = jwt.verify(token, process.env.secretkey);
+      const userId = decoded?.userId || decoded?._id || decoded?.id;
+      if (!userId) return next(new Error("Invalid authentication token"));
 
       socket.userId = String(userId);
-
       next();
     } catch (error) {
-      console.error(
-        "Socket authentication error:",
-        error.message
-      );
-
+      console.error("Socket authentication error:", error.message);
       next(new Error("Socket authentication failed"));
     }
   });
 
-  // Socket connection.
   io.on("connection", (socket) => {
     const userId = socket.userId;
-
     console.log("Socket connected:", userId);
-
-    // Every user joins their personal room.
     socket.join(userId);
 
-    
-socket.on("private message", async (data) => {
-  try {
-    await connectDatabase();
+    socket.on("private message", async (data) => {
+      try {
+        await connectDatabase();
 
-    const receiverId = data?.receiverId;
-    const messageText = data?.message || data?.content;
+        const receiverId = String(data?.receiverId || "");
+        const text = data?.message || data?.content;
 
-    if (
-      !receiverId ||
-      typeof messageText !== "string" ||
-      !messageText.trim()
-    ) {
-      return socket.emit("message error", {
-        message: "Receiver and message are required.",
-      });
-    }
+        if (
+          !mongoose.isValidObjectId(receiverId) ||
+          typeof text !== "string" ||
+          !text.trim()
+        ) {
+          return socket.emit("message error", {
+            message: "Receiver and message are required.",
+          });
+        }
 
-    // Save using the actual MongoDB schema field: content
-    const newMessage = await Messages.create({
-      sender: userId,
-      receiver: String(receiverId),
-      content: messageText.trim(),
+        const newMessage = await Messages.create({
+          sender: userId,
+          receiver: receiverId,
+          content: text.trim(),
+        });
+
+        await newMessage.populate([
+          { path: "sender", select: "firstname lastname profileimg username" },
+          { path: "receiver", select: "firstname lastname profileimg username" },
+        ]);
+
+        // Receiver aur sender ke tamam tabs ko bhejein
+        io.to([receiverId, userId]).emit("private message", newMessage);
+      } catch (error) {
+        console.error("Private message error:", error);
+        socket.emit("message error", { message: "Message could not be sent." });
+      }
     });
 
-    // Populate sender and receiver details.
-    const populatedMessage = await Messages.findById(
-      newMessage._id
-    )
-      .populate(
-        "sender",
-        "firstname lastname profileimg username"
-      )
-      .populate(
-        "receiver",
-        "firstname lastname profileimg username"
-      );
-
-    // Send to receiver.
-    io.to(String(receiverId)).emit(
-      "private message",
-      populatedMessage
-    );
-
-    // Send confirmation to sender.
-    socket.emit(
-      "private message",
-      populatedMessage
-    );
-
-  } catch (error) {
-    console.error("Private message error:", error);
-
-    socket.emit("message error", {
-      message: "Message could not be sent.",
-    });
-  }
-});
-
-
-    // Typing indicator.
     socket.on("typing", (data) => {
-      const receiverId = data?.receiverId;
+      if (!data?.receiverId) return;
 
-      if (!receiverId) return;
-
-      io.to(String(receiverId)).emit("typing", {
+      io.to(String(data.receiverId)).emit("typing", {
         senderId: userId,
-        isTyping: Boolean(data?.isTyping),
+        isTyping: Boolean(data.isTyping),
       });
     });
 
-    // Disconnect event.
     socket.on("disconnect", (reason) => {
-      console.log(
-        "Socket disconnected:",
-        userId,
-        reason
-      );
+      console.log("Socket disconnected:", userId, reason);
     });
   });
 
