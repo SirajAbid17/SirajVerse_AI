@@ -1,16 +1,15 @@
 {
   "version": 2,
   "builds": [
-    {
-      "src": "index.js",
-      "use": "@vercel/node",
-      "config": { "includeFiles": ["public/**"] }
-    },
-    { "src": "api/socket-io.js", "use": "@vercel/node" }
+    { "src": "index.js", "use": "@vercel/node" },
+    { "src": "api/socket-io.js", "use": "@vercel/node" },
+    { "src": "public/**", "use": "@vercel/static" }
   ],
   "routes": [
     { "src": "/api/socket-io(.*)", "dest": "/api/socket-io.js" },
-    { "src": "/(.*)", "dest": "/index.js" }
+    { "src": "/api(.*)", "dest": "/index.js" },
+    { "src": "/(.*\\..*)", "dest": "/public/$1" },
+    { "src": "/(.*)", "dest": "/public/index.html" }
   ],
   "git": { "deploymentEnabled": false }
 }
