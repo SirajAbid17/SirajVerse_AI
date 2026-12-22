@@ -23,7 +23,7 @@ export default function Signup() {
     e.preventDefault();
 
     if (password.length < 8) {
-      toast.error("🔐 Password must be at least 8 characters long", {
+      toast.error("Password must be at least 8 characters long", {
         position: "top-center",
       });
       return;

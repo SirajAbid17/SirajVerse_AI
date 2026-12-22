@@ -1,4 +1,3 @@
-
 import React, { useContext, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { io } from "socket.io-client";
@@ -13,10 +12,6 @@ import {
 import { Userdatacontext } from "../Context/UserContext";
 import { AuthUserContext } from "../Context/Authcontext";
 import Navbar from "./Navbar";
-
-/* -------------------------------------------------- */
-/* Avatar Component                                   */
-/* -------------------------------------------------- */
 
 const Avatar = ({ src, alt, className = "" }) => {
   const [failed, setFailed] = useState(false);
@@ -47,10 +42,6 @@ const Avatar = ({ src, alt, className = "" }) => {
   );
 };
 
-/* -------------------------------------------------- */
-/* Helpers                                            */
-/* -------------------------------------------------- */
-
 const getUserId = (user) => {
   if (!user) return null;
 
@@ -63,19 +54,11 @@ const getMessageText = (msg) => {
   return msg?.message ?? msg?.content ?? "";
 };
 
-/* -------------------------------------------------- */
-/* Message Component                                  */
-/* -------------------------------------------------- */
-
 export default function Message() {
   const { userdata } = useContext(Userdatacontext);
   const { serveruri } = useContext(AuthUserContext);
 
   const myId = getUserId(userdata?.user || userdata);
-
-  /* ------------------------------------------------ */
-  /* States                                           */
-  /* ------------------------------------------------ */
 
   const [conversations, setConversations] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -91,25 +74,13 @@ export default function Message() {
   const [loadingConvs, setLoadingConvs] = useState(true);
   const [loadingMsgs, setLoadingMsgs] = useState(false);
 
-  /* ------------------------------------------------ */
-  /* Refs                                             */
-  /* ------------------------------------------------ */
-
   const socketRef = useRef(null);
   const messagesEndRef = useRef(null);
   const selectedUserRef = useRef(null);
 
-  /* ------------------------------------------------ */
-  /* Selected User Reference                          */
-  /* ------------------------------------------------ */
-
   useEffect(() => {
     selectedUserRef.current = selectedUser;
   }, [selectedUser]);
-
-  /* ------------------------------------------------ */
-  /* Fetch Conversations                              */
-  /* ------------------------------------------------ */
 
   const fetchConversations = async () => {
     if (!serveruri) return;
@@ -123,24 +94,21 @@ export default function Message() {
     } catch (error) {
       console.error(
         "Fetch conversations error:",
-        error.response?.data || error.message
+        error.response?.data || error.message,
       );
     } finally {
       setLoadingConvs(false);
     }
   };
 
-  
   useEffect(() => {
     if (!myId || !serveruri) return;
 
-  const isLocal =
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1";
+    const isLocal =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
 
-const socketPath = isLocal
-  ? "/socket.io"
-  : "/api/socket-io/socket.io";
+    const socketPath = isLocal ? "/socket.io" : "/api/socket-io/socket.io";
 
     const socket = io(serveruri, {
       path: socketPath,
@@ -167,8 +135,6 @@ const socketPath = isLocal
       console.log("Socket disconnected:", reason);
     });
 
-    /* Receive private message */
-
     socket.on("private message", (msg) => {
       if (!msg || !msg._id) return;
 
@@ -185,7 +151,7 @@ const socketPath = isLocal
       if (belongsToSelectedConversation) {
         setMessages((prev) => {
           const alreadyExists = prev.some(
-            (existingMessage) => existingMessage._id === msg._id
+            (existingMessage) => existingMessage._id === msg._id,
           );
 
           if (alreadyExists) return prev;
@@ -197,8 +163,6 @@ const socketPath = isLocal
       fetchConversations();
     });
 
-    /* Typing indicator */
-
     socket.on("typing", ({ senderId, isTyping } = {}) => {
       if (!senderId) return;
 
@@ -208,16 +172,12 @@ const socketPath = isLocal
       }));
     });
 
-    /* Message sending error */
-
     socket.on("message error", (error) => {
       console.error(
         "Message sending error:",
-        error?.message || "Unknown error"
+        error?.message || "Unknown error",
       );
     });
-
-    /* Cleanup */
 
     return () => {
       socket.removeAllListeners();
@@ -229,29 +189,17 @@ const socketPath = isLocal
     };
   }, [myId, serveruri]);
 
-  /* ------------------------------------------------ */
-  /* Initial Conversations                            */
-  /* ------------------------------------------------ */
-
   useEffect(() => {
     if (myId && serveruri) {
       fetchConversations();
     }
   }, [myId, serveruri]);
 
-  /* ------------------------------------------------ */
-  /* Auto Scroll                                      */
-  /* ------------------------------------------------ */
-
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth",
     });
   }, [messages]);
-
-  /* ------------------------------------------------ */
-  /* Select User                                      */
-  /* ------------------------------------------------ */
 
   const selectUser = async (user) => {
     const userId = getUserId(user);
@@ -268,18 +216,15 @@ const socketPath = isLocal
     setLoadingMsgs(true);
 
     try {
-      const res = await axios.get(
-        `${serveruri}/api/messages/${userId}`,
-        {
-          withCredentials: true,
-        }
-      );
+      const res = await axios.get(`${serveruri}/api/messages/${userId}`, {
+        withCredentials: true,
+      });
 
       setMessages(res.data.messages || []);
     } catch (error) {
       console.error(
         "Fetch messages error:",
-        error.response?.data || error.message
+        error.response?.data || error.message,
       );
 
       setMessages([]);
@@ -289,10 +234,6 @@ const socketPath = isLocal
 
     fetchConversations();
   };
-
-  /* ------------------------------------------------ */
-  /* Send Message                                     */
-  /* ------------------------------------------------ */
 
   const sendMessage = () => {
     const text = input.trim();
@@ -321,10 +262,6 @@ const socketPath = isLocal
     });
   };
 
-  /* ------------------------------------------------ */
-  /* Input Change / Typing                            */
-  /* ------------------------------------------------ */
-
   const handleInputChange = (e) => {
     const value = e.target.value;
 
@@ -339,10 +276,6 @@ const socketPath = isLocal
       });
     }
   };
-
-  /* ------------------------------------------------ */
-  /* Search Users                                     */
-  /* ------------------------------------------------ */
 
   const handleSearch = async (e) => {
     const q = e.target.value;
@@ -364,25 +297,18 @@ const socketPath = isLocal
         `${serveruri}/api/users/search?q=${encodeURIComponent(q.trim())}`,
         {
           withCredentials: true,
-        }
+        },
       );
 
       setSearchResults(res.data.users || []);
     } catch (error) {
-      console.error(
-        "Search error:",
-        error.response?.data || error.message
-      );
+      console.error("Search error:", error.response?.data || error.message);
 
       setSearchResults([]);
     } finally {
       setSearching(false);
     }
   };
-
-  /* ------------------------------------------------ */
-  /* Login Check                                      */
-  /* ------------------------------------------------ */
 
   if (!myId) {
     return (
@@ -398,26 +324,14 @@ const socketPath = isLocal
     );
   }
 
-  /* ------------------------------------------------ */
-  /* Main UI                                          */
-  /* ------------------------------------------------ */
-
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
 
-      {/* Main Container */}
-
       <div className="pt-[120px] md:pt-[80px] px-0 sm:px-4 md:px-6 pb-0 sm:pb-6">
         <div className="max-w-6xl mx-auto">
           <div className="bg-white sm:rounded-2xl sm:border border-gray-200 shadow-sm overflow-hidden">
-
-            {/* Reduced Chat Height */}
-
             <div className="flex h-[calc(100dvh-145px)] md:h-[calc(100vh-170px)] md:min-h-[450px]">
-
-              {/* Left Sidebar */}
-
               <div
                 className={`w-full md:w-80 lg:w-96 border-r border-gray-200 flex flex-col ${
                   selectedUser ? "hidden md:flex" : "flex"
@@ -558,8 +472,6 @@ const socketPath = isLocal
                 </div>
               </div>
 
-              {/* Chat Window */}
-
               <div
                 className={`flex-1 flex flex-col min-w-0 ${
                   selectedUser ? "flex" : "hidden md:flex"
@@ -567,8 +479,6 @@ const socketPath = isLocal
               >
                 {selectedUser ? (
                   <>
-                    {/* Chat Header */}
-
                     <div className="flex items-center gap-3 p-3 border-b border-gray-200 bg-white flex-shrink-0">
                       <button
                         onClick={() => {
@@ -600,8 +510,6 @@ const socketPath = isLocal
                         </p>
                       </div>
                     </div>
-
-                    {/* Messages */}
 
                     <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 bg-gray-50">
                       {loadingMsgs ? (
@@ -637,9 +545,7 @@ const socketPath = isLocal
 
                                 <p
                                   className={`text-[10px] mt-1 ${
-                                    isMine
-                                      ? "text-blue-200"
-                                      : "text-gray-400"
+                                    isMine ? "text-blue-200" : "text-gray-400"
                                   }`}
                                 >
                                   {new Date(msg.createdAt).toLocaleTimeString(
@@ -647,7 +553,7 @@ const socketPath = isLocal
                                     {
                                       hour: "2-digit",
                                       minute: "2-digit",
-                                    }
+                                    },
                                   )}
                                 </p>
                               </div>
@@ -658,8 +564,6 @@ const socketPath = isLocal
 
                       <div ref={messagesEndRef} />
                     </div>
-
-                    {/* Message Input */}
 
                     <div className="p-2 sm:p-3 border-t border-gray-200 bg-white flex-shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
                       <div className="flex items-center gap-2">

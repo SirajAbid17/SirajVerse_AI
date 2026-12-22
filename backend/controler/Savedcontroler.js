@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Users = require("../models/user");
 const Postmodel = require("../models/Postmodels");
 
-// GET /api/saved  -> { savedIds: [...] }  (naya save sab se pehle)
+
 const getSavedPosts = async (req, res) => {
   try {
     const user = await Users.findById(req.user.id).select("+savedPosts");
@@ -16,7 +16,7 @@ const getSavedPosts = async (req, res) => {
   }
 };
 
-// PUT /api/posts/:postId/save
+
 const savePost = async (req, res) => {
   try {
     const { postId } = req.params;
@@ -24,7 +24,7 @@ const savePost = async (req, res) => {
       return res.status(404).json({ message: "Post not found" });
     }
 
-    // $addToSet: same post do dafa save nahi hoti
+   
     const user = await Users.findByIdAndUpdate(req.user.id, {
       $addToSet: { savedPosts: postId },
     });
@@ -37,7 +37,7 @@ const savePost = async (req, res) => {
   }
 };
 
-// DELETE /api/posts/:postId/save
+
 const unsavePost = async (req, res) => {
   try {
     const { postId } = req.params;

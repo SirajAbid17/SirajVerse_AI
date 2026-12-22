@@ -59,9 +59,6 @@ app.use(
 app.use(cookieParser());
 app.use(express.static(publicPath));
 
-/* -------------------------------------------------- */
-/* MongoDB Connection                                 */
-/* -------------------------------------------------- */
 
 let databaseConnection = null;
 
@@ -75,10 +72,6 @@ const connectDatabase = async () => {
 
   await databaseConnection;
 };
-
-/* -------------------------------------------------- */
-/* Health Check                                       */
-/* -------------------------------------------------- */
 
 app.get("/api/health", async (req, res) => {
   try {
@@ -98,10 +91,6 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-/* -------------------------------------------------- */
-/* Database Middleware                                */
-/* -------------------------------------------------- */
-
 app.use("/api", async (req, res, next) => {
   try {
     await connectDatabase();
@@ -116,10 +105,6 @@ app.use("/api", async (req, res, next) => {
   }
 });
 
-/* -------------------------------------------------- */
-/* API Routes                                         */
-/* -------------------------------------------------- */
-
 app.use("/api/connections", connectionroute);
 app.use("/api", userroute);
 app.use("/api", authroute);
@@ -128,10 +113,6 @@ app.use("/api", airoutes);
 app.use("/api", jobroutes);
 app.use("/api", messageroute);
 
-/* -------------------------------------------------- */
-/* API 404                                            */
-/* -------------------------------------------------- */
-
 app.use("/api", (req, res) => {
   res.status(404).json({
     success: false,
@@ -139,10 +120,6 @@ app.use("/api", (req, res) => {
     path: req.originalUrl,
   });
 });
-
-/* -------------------------------------------------- */
-/* Frontend Serving                                   */
-/* -------------------------------------------------- */
 
 app.get(/.*/, (req, res, next) => {
   if (
@@ -164,10 +141,6 @@ app.get(/.*/, (req, res, next) => {
   });
 });
 
-/* -------------------------------------------------- */
-/* General 404                                        */
-/* -------------------------------------------------- */
-
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -175,10 +148,6 @@ app.use((req, res) => {
     path: req.originalUrl,
   });
 });
-
-/* -------------------------------------------------- */
-/* Error Handler                                      */
-/* -------------------------------------------------- */
 
 app.use((error, req, res, next) => {
   console.error("Server error:", error);
@@ -196,10 +165,6 @@ app.use((error, req, res, next) => {
   });
 });
 
-/* -------------------------------------------------- */
-/* Local HTTP Server + Socket.IO                      */
-/* -------------------------------------------------- */
-
 if (!process.env.VERCEL) {
   const server = http.createServer(app);
 
@@ -209,9 +174,5 @@ if (!process.env.VERCEL) {
     console.log(`Server running on port ${PORT}`);
   });
 }
-
-/* -------------------------------------------------- */
-/* Export Express App                                 */
-/* -------------------------------------------------- */
 
 module.exports = app;

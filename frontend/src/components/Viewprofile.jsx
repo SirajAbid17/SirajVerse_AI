@@ -23,7 +23,7 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 
 export default function ViewProfile() {
-  const { id } = useParams(); // /profile/:id  -> dusre user ki profile
+  const { id } = useParams();
   const { userdata, postdata } = useContext(Userdatacontext);
   const { serveruri } = useContext(AuthUserContext);
   const navigate = useNavigate();
@@ -36,10 +36,7 @@ export default function ViewProfile() {
   const [connLoading, setConnLoading] = useState(false);
 
   const myId = userdata?.user?._id;
-  // /profile ya /profile/<apni id> => apni profile
   const isOwnProfile = !id || id === myId;
-
-  // Profile load karo (apni ya dusre ki)
   useEffect(() => {
     let cancelled = false;
 
@@ -78,8 +75,6 @@ export default function ViewProfile() {
       cancelled = true;
     };
   }, [id, isOwnProfile, userdata, serveruri]);
-
-  // Connection status (sirf dusre user ke liye)
   useEffect(() => {
     if (isOwnProfile || !id || !myId) return;
 
@@ -149,8 +144,6 @@ export default function ViewProfile() {
     `${firstname?.charAt(0) || ""}${lastname?.charAt(0) || ""}`.toUpperCase();
 
   const hasItems = (array) => Array.isArray(array) && array.length > 0;
-
-  // Is user ki posts ki ginti (already loaded postdata se)
   const postsCount = Array.isArray(postdata)
     ? postdata.filter((p) => p.author?._id === profileData?._id).length
     : 0;
@@ -269,8 +262,6 @@ export default function ViewProfile() {
                     <Users className="h-4 w-4" />
                     {profileData.connection?.length || 0} connections
                   </div>
-
-                  {/* Connect button - sirf dusre user ki profile par */}
                   {!isOwnProfile && (
                     <>
                       {connStatus === "accepted" && (

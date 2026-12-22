@@ -28,7 +28,7 @@ userroute.get("/users", isauthuser, async (req, res) => {
   }
 });
 
-// Kisi bhi user ki profile (Viewprofile.jsx isay use karta hai)
+
 userroute.get("/profile/:id", isauthuser, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -46,7 +46,7 @@ userroute.get("/profile/:id", isauthuser, async (req, res) => {
 });
 
 userroute.get("/user/:id", isauthuser, async (req, res, next) => {
-  // "/user/posts" ko aagay Postroutes tak jaane dein
+ 
   if (!mongoose.isValidObjectId(req.params.id)) return next();
 
   try {

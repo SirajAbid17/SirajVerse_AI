@@ -1,7 +1,7 @@
 const Messages = require("../models/Messagemodel");
 const Users = require("../models/user");
 
-// Get conversation list (all users I have chatted with, with last message)
+
 const getConversations = async (req, res) => {
   try {
     const myId = req.user.id;
@@ -13,7 +13,7 @@ const getConversations = async (req, res) => {
       .populate("sender", "firstname lastname profileimg username")
       .populate("receiver", "firstname lastname profileimg username");
 
-    // Group by "the other user" and take the latest message from each group
+    
     const map = new Map();
     for (const msg of messages) {
       const otherId =
@@ -32,7 +32,7 @@ const getConversations = async (req, res) => {
           unread: 0,
         });
       }
-      // Count unread (messages sent to me and not read)
+     
       if (
         msg.receiver._id.toString() === myId.toString() &&
         !msg.read
@@ -52,7 +52,7 @@ const getConversations = async (req, res) => {
   }
 };
 
-// Get chat history with a specific user
+
 const getMessages = async (req, res) => {
   try {
     const myId = req.user.id;
@@ -68,7 +68,7 @@ const getMessages = async (req, res) => {
       .populate("sender", "firstname lastname profileimg")
       .populate("receiver", "firstname lastname profileimg");
 
-    // Mark messages sent to me as read
+   
     await Messages.updateMany(
       { sender: userId, receiver: myId, read: false },
       { $set: { read: true } }
@@ -81,7 +81,7 @@ const getMessages = async (req, res) => {
   }
 };
 
-// Search users (for starting a new chat)
+
 const searchUsers = async (req, res) => {
   try {
     const { q } = req.query;

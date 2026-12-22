@@ -26,7 +26,7 @@ const messageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Query conversation list: find all messages between two users
+
 messageSchema.index({ sender: 1, receiver: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Messages", messageSchema);

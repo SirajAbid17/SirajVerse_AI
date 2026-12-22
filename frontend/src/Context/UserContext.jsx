@@ -27,8 +27,6 @@ export default function UserContext({ children }) {
     }
   }, [serveruri]);
 
-  // userdata._id hamesha mojood rahe (like blue isi se hota hai).
-  // Login response mein user nahi hota, to current user dobara mangwate hain.
   const setuserdata = useCallback(
     (data) => {
       if (!data) return setData(null);
@@ -57,7 +55,7 @@ export default function UserContext({ children }) {
       .finally(() => setPostsLoading(false));
   }, [userId, serveruri]);
 
-  // Saved posts database se
+ 
   useEffect(() => {
     setSavedIds([]);
     if (!userId) return;
@@ -79,7 +77,6 @@ export default function UserContext({ children }) {
     };
   }, [userId, serveruri]);
 
-  // Save / unsave: UI foran update, error par wapas
   const toggleSave = useCallback(
     async (postId) => {
       if (savedLoading || savingRef.current.has(postId)) return null;

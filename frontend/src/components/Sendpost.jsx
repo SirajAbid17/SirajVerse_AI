@@ -23,8 +23,6 @@ export default function Sendpost({ userdata, close }) {
   const { serveruri } = useContext(AuthUserContext);
   const navigate = useNavigate();
 
-  // Local development: localhost:5000
-  // Production: same Vercel domain
   const getApiUrl = () => {
     const baseUrl = serveruri?.trim();
 
@@ -35,7 +33,7 @@ export default function Sendpost({ userdata, close }) {
     return "/api/create";
   };
 
-  // Clean up preview URL
+  
   const clearPreview = () => {
     if (previewUrlRef.current) {
       URL.revokeObjectURL(previewUrlRef.current);
@@ -49,7 +47,7 @@ export default function Sendpost({ userdata, close }) {
     };
   }, []);
 
-  // Select image or video
+  
   const handleMedia = (e) => {
     const file = e.target.files?.[0];
 
@@ -77,7 +75,7 @@ export default function Sendpost({ userdata, close }) {
       return;
     }
 
-    // 100 MB maximum
+    
     if (file.size > 100 * 1024 * 1024) {
       toast.error("File size must be less than 100 MB.");
       e.target.value = "";
@@ -95,7 +93,7 @@ export default function Sendpost({ userdata, close }) {
     setMediaType(isImage ? "image" : "video");
   };
 
-  // Remove selected media
+  
   const removeMedia = () => {
     clearPreview();
 
@@ -108,7 +106,7 @@ export default function Sendpost({ userdata, close }) {
     }
   };
 
-  // Upload post
+  
   const uploadpost = async () => {
     if (isPosting) return;
 
@@ -127,7 +125,7 @@ export default function Sendpost({ userdata, close }) {
       formdata.append("description", trimmedDescription);
 
       if (backendMedia) {
-        // Must match upload.single("image") in backend
+       
         formdata.append("image", backendMedia);
       }
 
@@ -198,7 +196,7 @@ export default function Sendpost({ userdata, close }) {
           className="relative bg-white p-6 rounded-xl shadow-lg w-[90%] max-w-md"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Close button */}
+         
           <button
             type="button"
             onClick={close}
@@ -207,7 +205,7 @@ export default function Sendpost({ userdata, close }) {
             <FiX />
           </button>
 
-          {/* User information */}
+          
           <div className="flex items-center gap-4 mb-4">
             <img
               src={
@@ -229,7 +227,7 @@ export default function Sendpost({ userdata, close }) {
             </div>
           </div>
 
-          {/* Description */}
+          
           <div
             className={`${
               frontendMedia ? "max-h-[100px]" : "max-h-[250px]"
@@ -244,7 +242,7 @@ export default function Sendpost({ userdata, close }) {
             />
           </div>
 
-          {/* Media selection */}
+        
           <div className="flex justify-start items-center gap-2">
             <input
               type="file"
@@ -277,7 +275,7 @@ export default function Sendpost({ userdata, close }) {
             )}
           </div>
 
-          {/* Image / video preview */}
+         
           {frontendMedia && (
             <div className="mt-2 relative">
               {mediaType === "image" ? (
@@ -306,7 +304,7 @@ export default function Sendpost({ userdata, close }) {
             <hr className="border-t border-gray-400" />
           </div>
 
-          {/* Post button */}
+          
           <div className="flex justify-end mt-3">
             <button
               type="button"

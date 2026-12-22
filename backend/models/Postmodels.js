@@ -19,8 +19,7 @@ const postschema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Posts list aur like ke response mein comment wale ka naam/image bhi aaye.
-// findById par jaan boojh kar nahi lagaya, warna delete comment ka check toot jata.
+
 postschema.pre(["find", "findOneAndUpdate"], function () {
   this.populate("comments.user", "firstname lastname profileimg");
 });

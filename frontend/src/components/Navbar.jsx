@@ -10,7 +10,7 @@ import { AuthUserContext } from "../Context/Authcontext";
 
 const DEFAULT_AVATAR = "https://cdn-icons-png.flaticon.com/128/848/848043.png";
 
-/* Advanced, high-level message icon (chat bubble with tail) */
+
 const MessageIcon = ({ size = 20, className = "" }) => (
   <svg
     width={size}
@@ -107,7 +107,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
 
   const searchRef = useRef(null);
 
-  // Database se aayi saved list; save/remove par foran update hoti hai
+  
   const savedCount = savedIds.length;
 
   const avatar = userdata?.user?.profileimg || DEFAULT_AVATAR;
@@ -118,12 +118,12 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
       ? location.pathname === "/"
       : location.pathname.startsWith(path);
 
-  // Parent search clear kare to input bhi clear ho
+  
   useEffect(() => {
     if (searchValue !== undefined) setSearchQuery(searchValue);
   }, [searchValue]);
 
-  // Scroll shadow
+ 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 6);
     onScroll();
@@ -131,7 +131,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close profile menu on outside click / Escape
+  
   useEffect(() => {
     if (!showpopdata) return;
     const onDown = (e) => {
@@ -148,13 +148,13 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
     };
   }, [showpopdata]);
 
-  // Close overlays on route change
+  
   useEffect(() => {
     setShowpopdata(false);
     setMobileSearchOpen(false);
   }, [location.pathname]);
 
-  // Ctrl/Cmd + K focuses search
+ 
   useEffect(() => {
     const onKey = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -175,7 +175,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
 
   const handleClearSearch = () => {
     setSearchQuery("");
-    onSearch?.(""); // feed ka filter bhi hat jaye
+    onSearch?.(""); 
     onClearSearch?.();
   };
 
@@ -207,7 +207,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
       <div className="mx-auto flex h-14 md:h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:px-6 lg:px-8">
         <Brand onClick={() => navigate("/")} />
 
-        {/* Desktop search — narrower */}
+        
         <div className="hidden md:block flex-1 max-w-sm">
           <SearchField
             ref={searchRef}
@@ -217,7 +217,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
           />
         </div>
 
-        {/* Mobile search button */}
+       
         <button
           onClick={() => setMobileSearchOpen(true)}
           aria-label="Open search"
@@ -226,7 +226,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
           <FiSearch size={20} />
         </button>
 
-        {/* Desktop nav */}
+      
         <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
           {NAV_ITEMS.map(({ label, path, icon: Icon }) => {
             const active = isActive(path);
@@ -260,7 +260,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
             );
           })}
 
-          {/* Profile */}
+      
           <button
             data-profile-zone
             onClick={toggleMenu}
@@ -279,7 +279,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
           </button>
         </nav>
 
-        {/* Mobile search overlay */}
+     
         <AnimatePresence>
           {mobileSearchOpen && (
             <motion.div
@@ -307,7 +307,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
         </AnimatePresence>
       </div>
 
-      {/* Mobile nav */}
+     
       <nav aria-label="Primary mobile" className="md:hidden border-t border-gray-100">
         <ul className="grid grid-cols-6">
           {NAV_ITEMS.map(({ label, path, icon: Icon }) => {
@@ -343,7 +343,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
             );
           })}
 
-          {/* Profile */}
+        
           <li>
             <button
               data-profile-zone
@@ -365,7 +365,7 @@ export default function Navbar({ onSearch, onClearSearch, searchValue }) {
         </ul>
       </nav>
 
-      {/* Profile dropdown */}
+     
       <AnimatePresence>
         {showpopdata && (
           <motion.div

@@ -31,10 +31,6 @@ import { FaTimes } from "react-icons/fa";
 import { Userdatacontext } from "../Context/UserContext";
 import { AuthUserContext } from "../Context/Authcontext";
 
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
-
 const POSTS_PER_PAGE = 15;
 const COMMENT_LIMIT = 500;
 
@@ -65,7 +61,6 @@ const fullDate = (d) =>
 
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Highlights search query inside plain text */
 const highlight = (text, query) => {
   if (!query?.trim()) return text;
   const parts = text.split(new RegExp(`(${escapeRegExp(query.trim())})`, "gi"));
@@ -79,8 +74,6 @@ const highlight = (text, query) => {
     )
   );
 };
-
-/** Turns urls + #hashtags into clickable elements and highlights search */
 const renderRich = (text, query, onTag) => {
   if (!text) return null;
   const tokens = text.split(/(https?:\/\/[^\s]+|#[\p{L}\d_]+)/gu);
@@ -126,10 +119,6 @@ const buildPageList = (current, total) => {
   });
   return out;
 };
-
-/* ------------------------------------------------------------------ */
-/* Small UI pieces                                                     */
-/* ------------------------------------------------------------------ */
 
 const Avatar = ({ src, alt, className = "", onClick }) => {
   const [failed, setFailed] = useState(false);
@@ -193,10 +182,6 @@ const ActionButton = ({ onClick, active, icon, label, activeClass = "text-blue-6
   </button>
 );
 
-/* ------------------------------------------------------------------ */
-/* Single post card                                                    */
-/* ------------------------------------------------------------------ */
-
 const PostCard = memo(function PostCard({
   post,
   myId,
@@ -247,7 +232,7 @@ const PostCard = memo(function PostCard({
 
   return (
     <article className="border border-gray-200 rounded-xl p-4 md:p-5 shadow-sm bg-white hover:shadow-md transition-shadow">
-      {/* Header */}
+     
       <header className="flex items-start gap-3 mb-4">
         <Avatar
           src={author.profileimg}
@@ -283,7 +268,7 @@ const PostCard = memo(function PostCard({
         </div>
       </header>
 
-      {/* Content */}
+    
       {post.headline && (
         <h4 className="text-base md:text-lg font-semibold text-gray-900 mb-2">
           {renderRich(post.headline, query, onTag)}
@@ -311,7 +296,7 @@ const PostCard = memo(function PostCard({
         </div>
       )}
 
-      {/* Media */}
+    
       {post.media && (
         <div className="relative mb-4 rounded-lg overflow-hidden bg-gray-50 border border-gray-100">
           {post.mediaType === "image" ? (
@@ -349,7 +334,7 @@ const PostCard = memo(function PostCard({
         </div>
       )}
 
-      {/* Stats */}
+     
       {(likes.length > 0 || comments.length > 0) && (
         <div className="flex items-center justify-between text-xs text-gray-500 pb-2">
           <span className="flex items-center gap-1">
@@ -374,7 +359,7 @@ const PostCard = memo(function PostCard({
         </div>
       )}
 
-      {/* Actions */}
+     
       <div className="flex items-center justify-between pt-2 border-t border-gray-100">
         <div className="flex gap-1">
           <ActionButton
@@ -406,7 +391,7 @@ const PostCard = memo(function PostCard({
         </div>
       </div>
 
-      {/* Comments */}
+      
       {showComments && (
         <div className="mt-3 pt-4 border-t border-gray-100">
           <div className="flex gap-2 mb-4">
@@ -515,27 +500,22 @@ const PostCard = memo(function PostCard({
   );
 });
 
-/* ------------------------------------------------------------------ */
-/* Feed                                                                */
-/* ------------------------------------------------------------------ */
-
 export default function PostComponent({
   searchQuery = "",
   onClearSearch,
-  onSearch, // optional: called when a #hashtag is clicked
+  onSearch, 
 }) {
   const { postdata, setpostdata, userdata, savedIds, toggleSave } = useContext(Userdatacontext);
   const { serveruri } = useContext(AuthUserContext);
   const navigate = useNavigate();
 
-  const [sortBy, setSortBy] = useState("latest"); // latest | top
-  const [mediaFilter, setMediaFilter] = useState("all"); // all | text | image | video
+  const [sortBy, setSortBy] = useState("latest"); 
+  const [mediaFilter, setMediaFilter] = useState("all"); 
   const [lightbox, setLightbox] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const likingRef = useRef(new Set());
   const topRef = useRef(null);
 
-  // Works with both shapes: userdata._id and userdata.user._id
   const me = userdata?.user || userdata;
   const myId = me?._id;
 
@@ -546,8 +526,6 @@ export default function PostComponent({
     },
     [navigate, myId]
   );
-
-  /* ---------- derived data ---------- */
 
   const posts = Array.isArray(postdata) ? postdata : null;
 
@@ -603,7 +581,6 @@ export default function PostComponent({
     setCurrentPage(1);
   }, [searchQuery, sortBy, mediaFilter]);
 
-  // Lightbox: close on Escape + lock scroll
   useEffect(() => {
     if (!lightbox) return;
     const onKey = (e) => e.key === "Escape" && setLightbox(null);
@@ -615,8 +592,6 @@ export default function PostComponent({
       document.body.style.overflow = prev;
     };
   }, [lightbox]);
-
-  /* ---------- state helpers ---------- */
 
   const updatePost = useCallback(
     (postId, patch) => {
@@ -634,8 +609,6 @@ export default function PostComponent({
     setCurrentPage(n);
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-
-  /* ---------- actions ---------- */
 
   const handleLike = useCallback(
     async (postId) => {
@@ -655,7 +628,7 @@ export default function PostComponent({
         : [...prevLikes, myId];
 
       likingRef.current.add(postId);
-      updatePost(postId, { likes: optimistic }); // instant UI
+      updatePost(postId, { likes: optimistic }); 
 
       try {
         const res = await axios.post(
@@ -729,7 +702,7 @@ export default function PostComponent({
       await navigator.clipboard.writeText(url);
       toast.success("Link copied to clipboard!");
     } catch (err) {
-      if (err?.name === "AbortError") return; // user closed the share sheet
+      if (err?.name === "AbortError") return; 
       toast.error("Failed to share link");
     }
   }, []);
@@ -750,8 +723,6 @@ export default function PostComponent({
     },
     [onSearch]
   );
-
-  /* ---------- render ---------- */
 
   if (!posts) {
     return (
@@ -784,7 +755,7 @@ export default function PostComponent({
         theme="light"
       />
 
-      {/* Toolbar: sort + filters */}
+      
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div className="flex flex-wrap gap-2">
           {filters.map((f) => (
@@ -849,7 +820,7 @@ export default function PostComponent({
         </div>
       )}
 
-      {/* Posts */}
+   
       <div className="space-y-5">
         {currentPosts.length > 0 ? (
           <>
@@ -871,7 +842,7 @@ export default function PostComponent({
               />
             ))}
 
-            {/* Pagination */}
+           
             {totalPages > 1 && (
               <nav aria-label="Pagination" className="flex flex-col items-center gap-2 mt-8">
                 <div className="flex items-center gap-1 bg-white rounded-xl shadow-sm border border-gray-200 p-2">
@@ -981,7 +952,7 @@ export default function PostComponent({
         )}
       </div>
 
-      {/* Lightbox */}
+
       {lightbox && (
         <div
           className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4"

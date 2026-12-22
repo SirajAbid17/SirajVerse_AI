@@ -296,7 +296,7 @@ export default function AIchat() {
         theme="dark"
       />
 
-      {/* Responsive Chat Window */}
+     
       <div
         className="
           fixed z-50 flex flex-col overflow-hidden
@@ -317,7 +317,7 @@ export default function AIchat() {
           sm:min-h-[420px]
         "
       >
-        {/* Header */}
+        
         <div className="shrink-0 flex justify-between items-center px-3 py-3 sm:p-4 border-b border-gray-700 bg-gray-900 text-white">
           <h3 className="font-semibold text-sm sm:text-lg">
             SirajVerse AI Assistant
@@ -349,7 +349,7 @@ export default function AIchat() {
           </div>
         </div>
 
-        {/* Messages */}
+        
         <div className="flex-1 min-h-0 p-3 sm:p-4 overflow-y-auto space-y-3 bg-gray-900 custom-scrollbar">
           {messages.map((message, index) => (
             <div
@@ -398,7 +398,7 @@ export default function AIchat() {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input */}
+       
         <div className="shrink-0 p-2.5 sm:p-3 border-t border-gray-700 bg-gray-900 flex items-center gap-2">
           <input
             type="text"

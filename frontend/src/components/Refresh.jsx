@@ -72,7 +72,7 @@ export default function Refresh() {
   return (
     <main className="min-h-screen bg-white text-[#171717] overflow-hidden">
 
-      {/* Background decoration */}
+      
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
 
         <div className="absolute top-[-250px] right-[-150px] w-[550px] h-[550px] rounded-full bg-blue-100/50 blur-[120px]" />
@@ -83,7 +83,7 @@ export default function Refresh() {
 
       <div className="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-20">
 
-        {/* Navbar */}
+      
         <motion.header
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -91,7 +91,7 @@ export default function Refresh() {
           className="h-24 flex items-center justify-between border-b border-gray-100"
         >
 
-          {/* Brand */}
+          
           <div className="flex items-center gap-3">
 
             <div className="w-10 h-10 rounded-xl bg-[#171717] text-white flex items-center justify-center">
@@ -110,7 +110,7 @@ export default function Refresh() {
 
           </div>
 
-          {/* Right */}
+         
           <div className="hidden sm:flex items-center gap-2 text-sm text-gray-500">
 
             <span className="w-2 h-2 rounded-full bg-green-500" />
@@ -121,12 +121,12 @@ export default function Refresh() {
 
         </motion.header>
 
-        {/* Hero */}
+        
         <section className="pt-20 lg:pt-28 pb-20">
 
           <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-16 items-center">
 
-            {/* Hero content */}
+            
             <div>
 
               <motion.div
@@ -179,7 +179,7 @@ export default function Refresh() {
                 minds and creative people.
               </motion.p>
 
-              {/* Buttons */}
+            
               <motion.div
                 variants={itemVariants}
                 initial="hidden"
@@ -213,7 +213,7 @@ export default function Refresh() {
 
             </div>
 
-            {/* Right visual */}
+           
             <motion.div
               initial={{ opacity: 0, scale: 0.94, x: 20 }}
               animate={{ opacity: 1, scale: 1, x: 0 }}
@@ -223,7 +223,7 @@ export default function Refresh() {
 
               <div className="relative max-w-[470px] mx-auto">
 
-                {/* Main card */}
+             
                 <div className="relative bg-[#f8faff] border border-gray-200 rounded-[32px] p-8 shadow-[0_25px_80px_rgba(15,23,42,0.07)]">
 
                   <div className="flex items-center justify-between mb-12">
@@ -244,7 +244,7 @@ export default function Refresh() {
 
                   </div>
 
-                  {/* Visual blocks */}
+                 
                   <div className="grid grid-cols-2 gap-4 mb-4">
 
                     <div className="bg-white border border-gray-100 rounded-2xl p-5">
@@ -297,7 +297,7 @@ export default function Refresh() {
 
                   </div>
 
-                  {/* Bottom */}
+               
                   <div className="mt-8 pt-5 border-t border-gray-200 flex justify-between items-center">
 
                     <span className="text-xs text-gray-400">
@@ -312,7 +312,7 @@ export default function Refresh() {
 
                 </div>
 
-                {/* Floating accent */}
+              
                 <div className="absolute -top-5 -right-5 w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-200 rotate-6">
                   <FiZap size={23} />
                 </div>
@@ -337,7 +337,7 @@ export default function Refresh() {
 
         </section>
 
-        {/* Features */}
+      
         <section className="border-t border-gray-100 pt-12 pb-16">
 
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -414,7 +414,7 @@ export default function Refresh() {
 
         </section>
 
-        {/* Footer */}
+      
         <footer className="min-h-[85px] border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-3 py-6">
 
           <div className="flex items-center gap-2">

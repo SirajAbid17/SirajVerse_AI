@@ -6,11 +6,11 @@ const { createClient } = require("redis");
 
 const dbconnect = require("./config/db");
 const Messages = require("./models/Messagemodel");
-require("./models/user"); // populate ke liye "Users" model register karta hai
+require("./models/user"); 
 
 let databaseConnection = null;
 
-// MongoDB sirf ek baar connect karein
+
 const connectDatabase = async () => {
   if (!databaseConnection) {
     databaseConnection = dbconnect().catch((error) => {
@@ -21,7 +21,7 @@ const connectDatabase = async () => {
   await databaseConnection;
 };
 
-// Redis optional hai; REDIS_URL ho to adapter lagta hai
+
 const setupRedisAdapter = async (io) => {
   if (!process.env.REDIS_URL) {
     console.warn("REDIS_URL missing, running without Redis");
@@ -72,12 +72,12 @@ const attachSocket = (httpServer) => {
     pingTimeout: 20000,
   });
 
-  // Adapter sirf ek baar, server start hote hi
+
   const adapterReady = setupRedisAdapter(io).catch((error) => {
     console.error("Redis adapter error:", error.message);
   });
 
-  // Authentication
+ 
   io.use(async (socket, next) => {
     try {
       await connectDatabase();
@@ -131,7 +131,7 @@ const attachSocket = (httpServer) => {
           { path: "receiver", select: "firstname lastname profileimg username" },
         ]);
 
-        // Receiver aur sender ke tamam tabs ko bhejein
+        
         io.to([receiverId, userId]).emit("private message", newMessage);
       } catch (error) {
         console.error("Private message error:", error);

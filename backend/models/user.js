@@ -58,7 +58,7 @@ const userschema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "Users"
   }],
-  // Saved (favourite) posts. select:false => doosre users ko profile API mein nazar nahi aate
+ 
   savedPosts: {
     type: [{ type: mongoose.Schema.Types.ObjectId, ref: "POSTS" }],
     default: [],

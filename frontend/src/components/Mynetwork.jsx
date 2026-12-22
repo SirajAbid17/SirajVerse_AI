@@ -6,7 +6,7 @@ import axios from 'axios';
 import Navbar from './Navbar';
 import Footer from './Footer';
 
-// Reusable User Avatar Component
+
 function UserAvatar({ user, className }) {
   const [imageError, setImageError] = useState(false);
 
@@ -48,13 +48,13 @@ export default function Mynetwork() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
 
-  // Kisi user ki profile kholo
+  
   const openProfile = (userId) => {
     if (!userId) return;
     navigate(userId === userdata?.user?._id ? '/profile' : `/profile/${userId}`);
   };
 
-  // Fetch Suggested Users
+ 
   const fetchUsers = async () => {
     try {
       setLoading(true);
@@ -78,7 +78,7 @@ export default function Mynetwork() {
     }
   };
 
-  // Fetch Connection Requests
+  
   const fetchConnectionRequests = async () => {
     try {
       setLoading(true);
@@ -106,7 +106,7 @@ export default function Mynetwork() {
     }
   };
 
-  // Fetch My Connections
+ 
   const fetchConnections = async () => {
     try {
       setLoading(true);
@@ -151,7 +151,7 @@ export default function Mynetwork() {
     }
   };
 
-  // Send Connection Request
+ 
   const sendConnectionRequest = async (receiverId) => {
     try {
       const response = await axios.get(
@@ -193,7 +193,7 @@ export default function Mynetwork() {
     }
   };
 
-  // Accept Connection Request
+ 
   const acceptConnection = async (requestId) => {
     try {
       const response = await axios.get(
@@ -233,7 +233,7 @@ export default function Mynetwork() {
     }
   };
 
-  // Reject Connection Request
+  
   const rejectConnection = async (requestId) => {
     try {
       const response = await axios.get(
@@ -262,7 +262,7 @@ export default function Mynetwork() {
     }
   };
 
-  // Load Data According to Active Tab
+ 
   useEffect(() => {
     if (activeTab === 'suggestions') {
       fetchUsers();
@@ -273,7 +273,7 @@ export default function Mynetwork() {
     }
   }, [activeTab]);
 
-  // Auto Hide Message
+ 
   useEffect(() => {
     if (message) {
       const timer = setTimeout(() => {
@@ -290,12 +290,12 @@ export default function Mynetwork() {
 
       <div className="pt-28 sm:pt-20 container mx-auto px-4 py-2">
 
-        {/* Page Heading */}
+       
         <h1 className="text-3xl font-bold text-gray-800 mb-8 mt-2 sm:mt-0">
           My Network
         </h1>
 
-        {/* Tabs */}
+        
         <div className="flex flex-wrap border-b border-gray-200 mb-6 mt-2 sm:-mt-6">
 
           <button
@@ -333,7 +333,7 @@ export default function Mynetwork() {
 
         </div>
 
-        {/* Message */}
+     
         {message && (
           <div
             className="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 mb-4"
@@ -350,14 +350,14 @@ export default function Mynetwork() {
           </div>
         )}
 
-        {/* Loading */}
+       
         {loading && (
           <div className="flex justify-center items-center py-8">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
           </div>
         )}
 
-        {/* Suggestions */}
+       
         {activeTab === 'suggestions' && !loading && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
 
@@ -368,7 +368,6 @@ export default function Mynetwork() {
                   className="bg-white rounded-lg border hover:border hover:border-gray-400 p-4 md:p-6 flex flex-col items-center"
                 >
 
-                  {/* Clickable area: avatar + name + headline + location */}
                   <div
                     onClick={() => openProfile(user._id)}
                     className="cursor-pointer flex flex-col items-center w-full min-w-0"
@@ -411,7 +410,7 @@ export default function Mynetwork() {
           </div>
         )}
 
-        {/* Connection Requests */}
+       
         {activeTab === 'requests' && !loading && (
           <div className="space-y-3 md:space-y-4">
 
@@ -481,7 +480,7 @@ export default function Mynetwork() {
           </div>
         )}
 
-        {/* My Connections */}
+      
         {activeTab === 'connections' && !loading && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
 
@@ -531,7 +530,7 @@ export default function Mynetwork() {
 
       </div>
 
-      {/* Footer */}
+     
       <div className="mt-10">
         <Footer />
       </div>

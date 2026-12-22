@@ -14,7 +14,7 @@ postroutes.post('/posts/:postId/comment', isauthuser, addComment)
 postroutes.delete('/posts/:postId/comment/:commentId', isauthuser, deleteComment)
 postroutes.get('/user/posts', isauthuser, getUserPosts);
 
-// Saved / favourite posts
+
 postroutes.get('/saved', isauthuser, getSavedPosts)
 postroutes.put('/posts/:postId/save', isauthuser, savePost)
 postroutes.delete('/posts/:postId/save', isauthuser, unsavePost)
