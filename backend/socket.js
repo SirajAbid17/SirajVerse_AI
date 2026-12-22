@@ -26,9 +26,9 @@ const connectDatabase = async () => {
 // Connect Redis for communication between Socket.IO instances.
 const connectRedis = async () => {
   if (!process.env.REDIS_URL) {
-    if (process.env.VERCEL) {
-      throw new Error("REDIS_URL is required for production Socket.IO.");
-    }
+  console.warn("REDIS_URL missing, running without Redis");
+  return null;
+}
 
     return null;
   }
