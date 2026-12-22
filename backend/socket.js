@@ -30,9 +30,6 @@ const connectRedis = async () => {
   return null;
 }
 
-    return null;
-  }
-
   if (!redisConnection) {
     const pubClient = createClient({
       url: process.env.REDIS_URL,
