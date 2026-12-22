@@ -59,7 +59,7 @@ jobs:
         run: npm run build
         working-directory: frontend
 
-      # 6. Copy Frontend Build into Backend Public Folder
+      # 6. Copy Frontend Build
       - name: Copy Frontend Build to Backend
         run: |
           mkdir -p backend/public
@@ -68,38 +68,25 @@ jobs:
       # 7. Verify Frontend Build
       - name: Verify Frontend Build
         run: |
-          if [ ! -f backend/public/index.html ]; then
-            echo "ERROR: Frontend index.html not found!"
-            exit 1
-          fi
-
-          if [ ! -d backend/public/assets ]; then
-            echo "ERROR: Frontend assets folder not found!"
-            exit 1
-          fi
-
-          echo "Frontend build copied successfully."
-          echo "Frontend files:"
-          ls -la backend/public
+          test -f backend/public/index.html
+          test -d backend/public/assets
+          echo "Frontend build verified successfully."
 
       # 8. Install Vercel CLI
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
-      # 9. Pull Vercel Production Environment
+      # 9. Pull Vercel Environment
       - name: Pull Vercel Environment
         if: github.event_name != 'pull_request'
         run: vercel pull --yes --environment=production
-        working-directory: backend
 
       # 10. Build Vercel Deployment
       - name: Build Vercel Deployment
         if: github.event_name != 'pull_request'
         run: vercel build --prod
-        working-directory: backend
 
       # 11. Deploy to Vercel
       - name: Deploy to Vercel
         if: github.event_name != 'pull_request'
         run: vercel deploy --prebuilt --prod
-        working-directory: backend
